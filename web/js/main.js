@@ -10,7 +10,7 @@ const SIT_COL = ['#4a4568', '#5fd4c4', '#ff9ccb', '#c9b6ff'];
 const ABOUT = { Normal: 'Ordinary trading. Everyone starts here.', Rain: 'Roads are slower and more people order in.', Surge: 'Orders arriving far faster than usual for the hour.', 'Short-staffed': 'Some riders did not turn up.' };
 async function api(path, opts) { const r = await fetch(path, opts); const d = await r.json().catch(() => null); if (!r.ok) throw new Error(d?.detail || 'The local server did not answer.'); return d; }
 let toastT; function say(m) { const t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => (t.className = ''), 3500); }
-const clock = (m) => { const h = 11 + Math.floor(m / 60), mm = Math.floor(m % 60); return `${String(h > 24 ? h - 24 : h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
+const clock = (m) => { const h = (11 + Math.floor(m / 60)) % 24, mm = Math.floor(m % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
 const pct = (v) => `${(100 * v).toFixed(1)}%`;
 
 // ---------- views ----------

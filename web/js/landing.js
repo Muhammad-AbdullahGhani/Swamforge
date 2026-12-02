@@ -34,7 +34,7 @@ const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return 
     if (!visible || document.hidden) return;
     t += calm ? 0 : dt * 6; if (t > T - 30) t = 60;
     city.frame(t); city.render(calm ? 0 : now / 60000);
-    const i = Math.floor(t), h = 11 + Math.floor(t / 60);
+    const i = Math.floor(t), h = (11 + Math.floor(t / 60)) % 24;
     $('#live-t').textContent = `${String(h).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     $('#live-on').textContent = del[i] ? `${Math.round((100 * ok[i]) / del[i])}% on time` : '';
   };
