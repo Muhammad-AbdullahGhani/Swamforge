@@ -17,7 +17,7 @@ const wait = (ms) => p.waitForTimeout(ms), shot = (n) => p.screenshot({ path: `$
 const view = async (v) => { await p.click(`[data-view=${v}]`); await wait(900); };
 const scroll = async (sel, to, ms = 2400) => { await p.evaluate(([s, y, ms]) => { const e = document.querySelector(s), y0 = e.scrollTop, t0 = performance.now(); const go = (t) => { const k = Math.min(1, (t - t0) / ms), q = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; e.scrollTop = y0 + (y - y0) * q; if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }, [sel, to, ms]); await wait(ms + 300); };
 
-await p.goto('http://127.0.0.1:8091/'); await p.waitForFunction(() => window.__s?.day);
+await p.goto('http://127.0.0.1:8091/app.html'); await p.waitForFunction(() => window.__s?.day);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 82, maxWidth: 1440, maxHeight: 900, everyNthFrame: 1 });
 // a normal day, the lunch rush and then the evening
 await p.click('[data-speed="3"]'); await wait(5500); await shot('01-lunch-rush');

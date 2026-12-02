@@ -1,0 +1,69 @@
+import { Cities } from './city.js';
+import { axes, el, frame, nice, path, scale, step } from './charts.js';
+
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pct = (v) => `${(100 * v).toFixed(1)}%`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ABOUT = { Normal: 'Ordinary trading. Every fleet starts here, and this brain covers whatever has no specialist.', Rain: 'Slower roads and more orders. Created first: rain was where the champion did worst.', 'Short-staffed': 'A quarter of the riders did not turn up. The team leans on the riders it has.', Surge: 'Orders arriving far faster than usual for the hour, like after a match.' };
+
+// reveal sections as they arrive
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+$$('.reveal').forEach((x) => io.observe(x));
+
+$('#copy').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText($('#cmd').textContent); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy'), 1600); } catch { e.target.textContent = 'Select and copy'; } });
+
+const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
+
+(async () => {
+  const [run, day] = await Promise.all([get('/data/run.json'), get('/data/replay-normal.json')]);
+  const R = run.results, me = R['Evolved specialists'], book = R['Fastest arrival'];
+  $('#h-evo').textContent = `${Math.round(100 * me.on_time)}%`; $('#h-book').textContent = `${Math.round(100 * book.on_time)}%`;
+
+  // hero: the evolved team playing a normal day, slowly circling the city
+  const city = new Cities($('#hero'), { single: true });
+  city.build(day.city); city.show(day);
+  const f = day.fleets.evolved, T = day.minutes, del = new Float32Array(T), ok = new Float32Array(T);
+  day.orders.forEach((o, k) => { const d = f.orders[k][3]; if (d == null) return; const i = Math.min(T - 1, Math.ceil(d)); del[i]++; if (d <= o[4]) ok[i]++; });
+  for (let i = 1; i < T; i++) { del[i] += del[i - 1]; ok[i] += ok[i - 1]; }
+  let t = 300, last = performance.now(), visible = true;
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe($('#hero'));
+  const loop = (now) => {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!visible || document.hidden) return;
+    t += calm ? 0 : dt * 6; if (t > T - 30) t = 60;
+    city.frame(t); city.render(calm ? 0 : now / 60000);
+    const i = Math.floor(t), h = 11 + Math.floor(t / 60);
+    $('#live-t').textContent = `${String(h).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    $('#live-on').textContent = del[i] ? `${Math.round((100 * ok[i]) / del[i])}% on time` : '';
+  };
+  city.frame(t); city.render(0);
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+  requestAnimationFrame(loop);
+
+  // the run, generation by generation
+  const svg = $('#fit'), fr = frame(svg), hist = run.history, costs = hist.flatMap((x) => x.costs).sort((a, b) => a - b);
+  const hi = costs[Math.floor(costs.length * 0.93)] * 1.05, lo = Math.min(...hist.map((x) => x.record)) * 0.9;
+  const sx = scale(-0.5, hist.length - 0.5, fr.x0, fr.x1), sy = scale(lo, hi, fr.y0, fr.y1);
+  axes(svg, fr, nice(0, hist.length - 1, 7).filter(Number.isInteger), nice(lo, hi, 4), (v) => v, (v) => Math.round(v), sx, sy);
+  hist.forEach((x, g) => x.costs.forEach((c, k) => { if (c <= hi) el('circle', { cx: sx(g) + ((k * 7919) % 11 - 5) * 0.6, cy: sy(c), r: 2, fill: '#8d89a6', opacity: 0.32 }, svg); }));
+  run.events.forEach((e, i) => { const x = sx(e.gen - 0.5); el('line', { x1: x, x2: x, y1: fr.y1, y2: fr.y0, stroke: '#a98bff', 'stroke-dasharray': '3 4', opacity: .7 }, svg); const tx = el('text', { x: x + 6, y: fr.y1 + 12 + i * 15 }, svg); tx.textContent = `${e.situation} specialist`; tx.style.fill = '#c9b6ff'; });
+  el('path', { d: step(hist.map((x) => [sx(x.gen), sy(x.record)])), fill: 'none', stroke: '#6fe0b5', 'stroke-width': 2.6 }, svg);
+  el('text', { x: (fr.x0 + fr.x1) / 2, y: fr.h - 2, 'text-anchor': 'middle' }, svg).textContent = 'generation';
+  void path;
+
+  // the team
+  const team = [{ situation: 'Normal', gen: 0 }, ...run.events];
+  $('#members').innerHTML = team.map((m) => `<div><small>${m.gen ? `generation ${m.gen}` : 'from the start'}</small><b>${esc(m.situation)}</b><p>${esc(ABOUT[m.situation] || '')}${m.why ? ` When it split off, the champion was on time ${pct(m.why[m.situation])} of the time here.` : ''}</p></div>`).join('');
+
+  // results
+  const wins = me.per_day_cost.filter((v, i) => v < book.per_day_cost[i]).length;
+  $('#big').innerHTML = `<div><b>${pct(me.on_time)}</b><span>on time, evolved team <s>· textbook rule ${pct(book.on_time)}</s></span></div><div><b>${me.avg_min.toFixed(1)} min</b><span>average delivery <s>· was ${book.avg_min.toFixed(1)}</s></span></div><div><b>${Math.round(100 * (1 - me.km / book.km))}% less</b><span>driving per order</span></div><div><b>${wins} of 20</b><span>test days won</span></div>`;
+  const ORDER = ['Nearest rider', 'Fastest arrival', 'Hand-tuned', 'Evolved generalist', 'Evolved specialists'], SHORT = { 'Nearest rider': 'Nearest rider', 'Fastest arrival': 'Textbook rule', 'Hand-tuned': 'Hand-tuned', 'Evolved generalist': 'Evolved, one brain', 'Evolved specialists': 'Evolved team' };
+  { const s2 = $('#kinds'), f2 = frame(s2), kinds = Object.keys(me.by_kind), x = scale(0, kinds.length, f2.x0, f2.x1), y = scale(0.3, 1, f2.y0, f2.y1), bw = (x(1) - x(0)) / (ORDER.length + 1.5), col = ['#4a4760', '#8d9bc4', '#6d6a86', '#8a72d6', '#c9b6ff'];
+    axes(s2, f2, [], [0.4, 0.6, 0.8, 1], () => '', (v) => `${v * 100}%`, x, y);
+    kinds.forEach((k, i) => { ORDER.forEach((s, j) => { const v = R[s].by_kind[k].on_time; el('rect', { x: x(i) + bw * (j + 0.75), y: y(v), width: bw - 3, height: f2.y0 - y(v), rx: 3, fill: col[j] }, s2); }); el('text', { x: x(i + 0.5), y: f2.y0 + 20, 'text-anchor': 'middle' }, s2).textContent = { normal: 'Normal', rain: 'Rain', event: 'Stadium night', short: 'Short-staffed' }[k]; });
+    const lg = el('g', { transform: `translate(${f2.x0},${f2.y1})` }, s2); ORDER.forEach((s, j) => { el('rect', { x: j * 124, y: -6, width: 10, height: 10, rx: 2, fill: col[j] }, lg); el('text', { x: j * 124 + 15, y: 3 }, lg).textContent = SHORT[s]; }); }
+  $('#honest').textContent = `Most of the gain comes from evolution itself (one brain: ${pct(R['Evolved generalist'].on_time)} on time). Splitting into specialists adds a smaller step, mostly on short-staffed days. Rain stays hardest for every strategy: at the evening peak there are simply not enough riders. A hand-tuned version of the same brain reaches ${pct(R['Hand-tuned'].on_time)}, so the improvement is not just the brain's design.`;
+})().catch(() => { document.body.classList.add('ready'); });

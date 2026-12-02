@@ -9,8 +9,9 @@ const MAX_WAIT = 160, MAX_RING = 220;
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export class Cities {
-  constructor(canvas) {
+  constructor(canvas, opts = {}) {
     this.canvas = canvas;
+    this.single = !!opts.single; // one city, the evolved fleet, turning slowly: the landing page hero
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.r.setClearColor(BG, 1);
@@ -20,7 +21,7 @@ export class Cities {
     const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(8, 14, 6); this.scene.add(sun);
     this.cams = [-1, 1].map((side) => { const c = new THREE.PerspectiveCamera(34, 1, 0.1, 100); c.userData.cx = side * GAP / 2; return c; });
     this.cams[0].position.set(-GAP / 2 + 6.5, 10.5, 9.5);
-    this.controls = new OrbitControls(this.cams[0], canvas);
+    this.controls = new OrbitControls(this.cams[0], this.single ? document.createElement('div') : canvas);
     Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 8, maxDistance: 24, maxPolarAngle: 1.25, minPolarAngle: 0.35 });
     this.controls.target.set(-GAP / 2, 0, 0);
     this.fleets = [];
@@ -34,21 +35,22 @@ export class Cities {
 
   size() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h) return;
-    this.r.setSize(w, h, false); this.vertical = w < h * 1.05;
-    for (const c of this.cams) c.aspect = this.vertical ? w / (h / 2) : (w / 2) / h, c.updateProjectionMatrix();
+    this.r.setSize(w, h, false); this.vertical = !this.single && w < h * 1.05;
+    for (const c of this.cams) c.aspect = this.single ? w / h : this.vertical ? w / (h / 2) : (w / 2) / h, c.updateProjectionMatrix();
   }
 
   build(city) {
     if (this.static) this.scene.remove(this.static);
     const g = new THREE.Group(); this.static = g; this.scene.add(g);
     for (const side of [0, 1]) {
+      const gs = new THREE.Group(); gs.userData.side = side; g.add(gs);
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 10.6), new THREE.MeshStandardMaterial({ color: '#0f0e17', roughness: 1 }));
-      ground.rotation.x = -Math.PI / 2; ground.position.copy(this.at(side, 5, 5, -0.01)); g.add(ground);
+      ground.rotation.x = -Math.PI / 2; ground.position.copy(this.at(side, 5, 5, -0.01)); gs.add(ground);
       // streets every half kilometre, avenues every two and a half
       const pts = [], avs = [];
       for (let k = 0; k <= 20; k++) { const v = k * 0.5, list = k % 5 === 0 ? avs : pts; list.push(this.at(side, v, 0, 0.002), this.at(side, v, 10, 0.002), this.at(side, 0, v, 0.002), this.at(side, 10, v, 0.002)); }
-      g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#221f30' })));
-      g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(avs), new THREE.LineBasicMaterial({ color: '#36314c' })));
+      gs.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#221f30' })));
+      gs.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(avs), new THREE.LineBasicMaterial({ color: '#36314c' })));
       // buildings: taller downtown, low at the edges, a few blocks left as parks
       const rand = rng(7), boxes = [];
       for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) {
@@ -60,13 +62,13 @@ export class Cities {
       const bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85 }), boxes.length);
       const m = new THREE.Matrix4(), c = new THREE.Color();
       boxes.forEach(([x, y, w, l, h], k) => { m.compose(this.at(side, x, y, h / 2), new THREE.Quaternion(), new THREE.Vector3(w, h, l)); bm.setMatrixAt(k, m); bm.setColorAt(k, c.setHSL(0.7, 0.12, 0.11 + rand() * 0.06 + h * 0.05)); });
-      g.add(bm);
+      gs.add(bm);
       // restaurants glow
       const rm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.32, 10), new THREE.MeshBasicMaterial({ color: '#b48cff' }), city.rest.length);
       city.rest.forEach(([x, y], k) => { m.makeTranslation(this.at(side, x, y, 0.16)); rm.setMatrixAt(k, m); });
-      g.add(rm);
+      gs.add(rm);
       const st = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 8, 40), new THREE.MeshStandardMaterial({ color: '#4a4170', emissive: '#2a1f55' }));
-      st.rotation.x = Math.PI / 2; st.position.copy(this.at(side, city.stadium[0], city.stadium[1], 0.05)); st.userData.stadium = true; g.add(st);
+      st.rotation.x = Math.PI / 2; st.position.copy(this.at(side, city.stadium[0], city.stadium[1], 0.05)); st.userData.stadium = true; gs.add(st);
     }
     // what moves, one set per fleet
     this.fleets = [0, 1].map((side) => {
@@ -80,7 +82,14 @@ export class Cities {
     this.city = city;
   }
 
-  show(day) { this.day = day; this.static.children.filter((x) => x.userData.stadium).forEach((x) => (x.visible = day.kind === 'event')); }
+  show(day) {
+    this.day = day;
+    this.static.traverse((x) => { if (x.userData.stadium) x.visible = day.kind === 'event'; });
+    if (this.single) { // only the evolved city is drawn
+      this.static.children.forEach((gs) => (gs.visible = gs.userData.side === 1));
+      for (const x of [this.fleets[0].riders, this.fleets[0].waits, this.fleets[0].rings]) x.visible = false;
+    }
+  }
 
   frame(t) {
     const d = this.day; if (!d) return;
@@ -120,7 +129,12 @@ export class Cities {
     }
   }
 
-  render() {
+  render(spin = 0) {
+    if (this.single) { // a slow orbit around the right-hand city, framed wide for a page background
+      const R = this.cams[1], a = 0.75 + spin, c = new THREE.Vector3(GAP / 2 + (this.offset || 0), 0, 0.6);
+      R.position.set(c.x + Math.sin(a) * 12.5, 8.2, c.z + Math.cos(a) * 12.5); R.lookAt(c);
+      this.r.setViewport(0, 0, this.canvas.clientWidth, this.canvas.clientHeight); this.r.render(this.scene, R); return;
+    }
     this.controls.update();
     // the right camera mirrors the left one, around its own city
     const L = this.cams[0], R = this.cams[1];

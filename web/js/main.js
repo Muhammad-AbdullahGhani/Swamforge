@@ -14,7 +14,7 @@ const clock = (m) => { const h = 11 + Math.floor(m / 60), mm = Math.floor(m % 60
 const pct = (v) => `${(100 * v).toFixed(1)}%`;
 
 // ---------- views ----------
-function view(v) { document.body.dataset.view = v; $$('.top nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false')); history.replaceState(null, '', v === 'watch' ? '/' : `#${v}`); if (v === 'evolution') evolution(); if (v === 'results') results(); if (v === 'run') liveChart(); if (v === 'watch') cities.size(); }
+function view(v) { document.body.dataset.view = v; $$('.top nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false')); history.replaceState(null, '', v === 'watch' ? '/app.html' : `/app.html#${v}`); if (v === 'evolution') evolution(); if (v === 'results') results(); if (v === 'run') liveChart(); if (v === 'watch') cities.size(); }
 $$('.top nav button').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
 
 // ---------- watch ----------

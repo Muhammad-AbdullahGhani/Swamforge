@@ -4,3 +4,4 @@ runs/replay-*.json
 __pycache__/
 showcase/*.mp4
 .vercel
+.env

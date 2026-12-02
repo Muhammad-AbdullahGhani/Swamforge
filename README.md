@@ -12,7 +12,28 @@ experiment in `web/data/`) and two small functions in `api/`. Add `ANTHROPIC_API
 Variables to let the analyst explain specialists with Claude. Live evolution needs a real machine, so on Vercel the
 "Run it live" view explains that; use `run.ps1` or Docker for it. After a new experiment, run `python tools/export_static.py`.
 
-## Run locally
+## Run the whole app with Docker
+
+Docker runs everything, live evolution included. On Windows or Mac, install and open Docker Desktop first.
+
+1. Get the code:
+
+       git clone https://github.com/Muhammad-AbdullahGhani/Swamforge.git
+       cd Swamforge
+
+2. Optional, for the Claude analyst: create a file called `.env` in that folder containing one line,
+   `ANTHROPIC_API_KEY=your-key`. It is listed in `.gitignore`, so it is never committed.
+3. Build and start (the first build downloads the Python base image and packages, a few minutes):
+
+       docker compose up --build
+
+4. Open http://localhost:8091 for the landing page, or http://localhost:8091/app.html for the app.
+5. Stop it with Ctrl+C, or `docker compose down` from another terminal.
+
+The same image runs on any container host (Render, Railway, Fly.io, Google Cloud Run): point the host at this
+repository's Dockerfile and set port 8091.
+
+## Run locally without Docker
 
     .\run.ps1        then open http://127.0.0.1:8091
 

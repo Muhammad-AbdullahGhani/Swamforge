@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 
 const require = createRequire(new URL('../../poster-app/web/package.json', import.meta.url));
 const { chromium, devices } = require('playwright-core');
-const out = process.argv[2] || 'shots', U = 'http://127.0.0.1:8091/'; mkdirSync(out, { recursive: true });
+const out = process.argv[2] || 'shots', U = 'http://127.0.0.1:8091/app.html'; mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 let bad = 0; const ok = (n, v, i = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, i); };
 for (const [name, o] of [['d', { viewport: { width: 1440, height: 900 } }], ['p', (({ defaultBrowserType, ...d }) => d)(devices['Pixel 7'])]]) {

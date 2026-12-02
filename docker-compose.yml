@@ -1,0 +1,10 @@
+# The whole app, live evolution included:  docker compose up --build   then open http://localhost:8091
+services:
+  swarmforge:
+    build: .
+    ports:
+      - "8091:8091"
+    environment:
+      # optional: put ANTHROPIC_API_KEY=... in a .env file next to this one (it is never committed)
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped
