@@ -17,6 +17,8 @@ def load_run():
     host = os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') or os.environ.get('VERCEL_URL')
     with urllib.request.urlopen(f'https://{host}/data/run.json', timeout=8) as r:
         return json.loads(r.read())
+
+
 SYSTEM = ('You explain evolved delivery-dispatch strategies to a business owner in three short, plain sentences. '
           'Compare with the other specialists where it helps. No jargon, no invented numbers.')
 _cache = {}
