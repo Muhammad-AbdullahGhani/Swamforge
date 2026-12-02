@@ -7,13 +7,26 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 RUN = Path(__file__).resolve().parent.parent / 'web' / 'data' / 'run.json'
+
+
+def load_run():
+    """The saved experiment: from the bundle if Vercel included it, otherwise from this site's own public copy."""
+    if RUN.exists():
+        return json.loads(RUN.read_text())
+    import urllib.request
+    host = os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') or os.environ.get('VERCEL_URL')
+    with urllib.request.urlopen(f'https://{host}/data/run.json', timeout=8) as r:
+        return json.loads(r.read())
 SYSTEM = ('You explain evolved delivery-dispatch strategies to a business owner in three short, plain sentences. '
           'Compare with the other specialists where it helps. No jargon, no invented numbers.')
 _cache = {}
 
 
 def answer(situation):
-    run = json.loads(RUN.read_text())
+    try:
+        run = load_run()
+    except Exception:  # noqa: BLE001 - the page then shows the offline reading itself
+        return 503, dict(detail='The saved experiment could not be read')
     if situation not in run['situations']:
         return 404, dict(detail='No such specialist')
     i = run['situations'].index(situation)
