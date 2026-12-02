@@ -1,0 +1,2 @@
+# Only for the Vercel functions in api/. The full app uses requirements-server.txt.
+anthropic>=2.15

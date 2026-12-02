@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Swarmforge: delivery fleets that evolve</title>
+  <meta name="description" content="Fleets of delivery riders that evolve their own dispatch strategy, split into specialists, and beat the textbook rule on days they have never seen." />
+  <meta name="theme-color" content="#08070c" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preload" href="/vendor/outfit.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+</head>
+<body data-view="watch">
+  <header class="top">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#5a5670" /><circle cx="23" cy="9" r="4" fill="#5a5670" /><circle cx="9" cy="23" r="4" fill="#5a5670" /><circle cx="23" cy="23" r="5.5" fill="#a98bff" /><path d="M9 9 23 23M23 9 23 23M9 23 23 23" stroke="#a98bff" stroke-width="1.6" opacity=".7" /></svg>Swarmforge</a>
+    <nav aria-label="Views"><button data-view="watch">Watch a day</button><button data-view="evolution">How it evolved</button><button data-view="results">Results</button><button data-view="run">Run it live</button></nav>
+    <span class="mode" id="mode"></span>
+  </header>
+
+  <!-- watch -->
+  <section id="watch">
+    <div class="stage">
+      <canvas id="city" aria-label="Two copies of the same city: the textbook fleet on the left, the evolved fleet on the right"></canvas>
+      <div class="label l"><b>Textbook rule</b><span>The rider who arrives soonest takes the order</span></div>
+      <div class="label r"><b>Evolved team</b><span id="duty">Specialist on duty: Normal</span></div>
+      <div class="hud l" id="hud-textbook"></div>
+      <div class="hud r" id="hud-evolved"></div>
+      <div class="clock"><b id="clock">11:00</b><span id="dayname">Normal day</span></div>
+    </div>
+    <div class="dock">
+      <div class="days" role="group" aria-label="Kind of day"><button data-kind="normal">Normal</button><button data-kind="rain">Rain</button><button data-kind="event">Stadium night</button><button data-kind="short">Short-staffed</button></div>
+      <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5v14l12-7z" fill="currentColor" /></svg></button>
+      <div class="tl" id="timeline"><svg id="tl-svg" preserveAspectRatio="none"></svg><input type="range" id="scrub" min="0" max="810" value="0" aria-label="Time of day" /></div>
+      <div class="speed" role="group" aria-label="Speed"><button data-speed="1">1×</button><button data-speed="3">3×</button><button data-speed="8">8×</button></div>
+    </div>
+    <div class="legend"><span><i style="background:#5fd4c4"></i>Heading to a restaurant</span><span><i style="background:#c9b6ff"></i>Carrying food</span><span><i style="background:#6a6780"></i>Free</span><span><i class="ring" style="border-color:#6fe0b5"></i>On time</span><span><i class="ring" style="border-color:#ff6fae"></i>Late</span><span><i style="background:#ff6fae;border-radius:2px"></i>Waiting for a rider</span></div>
+  </section>
+
+  <!-- evolution -->
+  <section id="evolution" class="page">
+    <div class="intro"><h1>Fifty generations of fleets</h1><p>Every dot is one fleet's day. The best breed and mutate; champions are kept only if they win on days they did not train on. When the champion is weak in a situation, it splits off a specialist for it.</p></div>
+    <div class="panel"><h2>Cost of a day, generation by generation <small>lower is better: late minutes, lost orders and fuel</small></h2><svg id="fitness" class="chart"></svg></div>
+    <div class="grid2">
+      <div class="panel"><h2>The team <small>a coordinator picks who is on duty from what it can see</small></h2><div id="team"></div></div>
+      <div class="panel"><h2>What the genes say <small>the champion's settings, generation by generation</small></h2><svg id="genes" class="chart tall"></svg><div class="genekey" id="genekey"></div></div>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section id="results" class="page">
+    <div class="intro"><h1>Same 20 days, five ways to run the fleet</h1><p>None of these days was used in training. Eight normal days, four rainy, four with a match at the stadium, four with a quarter of the riders missing.</p></div>
+    <div class="cards" id="cards"></div>
+    <div class="grid2">
+      <div class="panel"><h2>On time, by kind of day</h2><svg id="bykind" class="chart"></svg></div>
+      <div class="panel"><h2>Day by day <small>cost of each test day, evolved team against the textbook rule</small></h2><svg id="perday" class="chart"></svg></div>
+    </div>
+    <div class="panel"><h2>Everything measured</h2><div id="table"></div><p class="note" id="honest"></p></div>
+  </section>
+
+  <!-- run -->
+  <section id="run" class="page">
+    <div class="intro"><h1>Evolve a fleet now</h1><p>Starts from random fleets, on this computer. Each generation plays six fresh delivery days per fleet and checks the best on nine validation days.</p></div>
+    <div class="panel controls"><label>Fleets per generation <b id="pop-v">24</b><input id="pop" type="range" min="12" max="48" step="4" value="24" /></label><label>Generations <b id="gens-v">30</b><input id="gens" type="range" min="10" max="60" step="5" value="30" /></label><button class="go" id="start">Start evolving</button><button class="ghost" id="stop" hidden>Stop</button><span id="eta"></span></div>
+    <div class="panel"><h2>Live <small id="live-note">not started</small></h2><svg id="live" class="chart"></svg></div>
+    <div class="panel"><h2>What happened</h2><ol class="log" id="log"></ol></div>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
