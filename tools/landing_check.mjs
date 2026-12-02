@@ -18,7 +18,7 @@ for (const [name, o] of [['d', { viewport: { width: 1440, height: 900 } }], ['p'
   await p.screenshot({ path: `${out}/${name}-full.png`, fullPage: true });
   ok(`${name} numbers filled in`, /\d+\.\d%/.test(await p.textContent('#big')) && /\d+%/.test(await p.textContent('#h-evo')));
   ok(`${name} live replay ticks`, /on time/.test(await p.textContent('#live-on')), await p.textContent('#live-on'));
-  ok(`${name} demo link`, (await p.getAttribute('.ctas .btn', 'href')) === '/app.html');
+  ok(`${name} demo link`, (await p.getAttribute('.ctas .pill', 'href')) === '/app.html');
   ok(`${name} no sideways scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   ok(`${name} no page errors`, !errs.length, errs.slice(0, 3).join(' | '));
   if (name === 'd') { await p.goto(U.replace(/\/$/, '') + '/app.html'); await p.waitForFunction(() => window.__s?.day, null, { timeout: 30000 }); ok('d demo app loads from the landing site', true); }

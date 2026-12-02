@@ -8,7 +8,7 @@
   <meta property="og:title" content="Swarmforge: delivery fleets that evolve" />
   <meta property="og:description" content="Evolution plus self-made specialists beat the textbook dispatch rule on days they never trained on." />
   <meta property="og:image" content="/media/tour-poster.jpg" />
-  <meta name="theme-color" content="#08070c" />
+  <meta name="theme-color" content="#f4f2fa" />
   <link rel="icon" href="/favicon.svg" />
   <link rel="preload" href="/vendor/outfit.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/landing.css" />
@@ -16,25 +16,27 @@
 </head>
 <body>
   <header class="nav">
-    <a class="logo" href="/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#5a5670" /><circle cx="23" cy="9" r="4" fill="#5a5670" /><circle cx="9" cy="23" r="4" fill="#5a5670" /><circle cx="23" cy="23" r="5.5" fill="#a98bff" /><path d="M9 9 23 23M23 9 23 23M9 23 23 23" stroke="#a98bff" stroke-width="1.6" opacity=".7" /></svg>Swarmforge</a>
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#b7b2c8" /><circle cx="23" cy="9" r="4" fill="#b7b2c8" /><circle cx="9" cy="23" r="4" fill="#b7b2c8" /><circle cx="23" cy="23" r="5.5" fill="#6a44e6" /><path d="M9 9 23 23M23 9 23 23M9 23 23 23" stroke="#6a44e6" stroke-width="1.6" opacity=".6" /></svg>Swarmforge</a>
     <nav aria-label="Sections"><a href="#how">How it works</a><a href="#results">Results</a><a href="#tour">Tour</a><a href="#run">Run it</a></nav>
-    <a class="btn small" href="/app.html">Open the demo</a>
+    <a class="pill dark small" href="/app.html"><span>Open the demo</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></i></a>
   </header>
 
   <main>
     <section class="hero">
-      <canvas id="hero" aria-hidden="true"></canvas>
-      <div class="veil"></div>
       <div class="hero-copy">
+        <span class="eyebrow">Evolutionary multi-agent AI</span>
         <h1>Delivery fleets that evolve their own strategy</h1>
         <p>Forty fleets of riders compete on simulated delivery days. The best breed, the weak are replaced, and when the champion struggles it splits off a specialist. On days none of them trained on, the evolved team delivers <b id="h-evo">85%</b> of orders on time. The textbook rule manages <b id="h-book">69%</b>.</p>
-        <div class="ctas"><a class="btn" href="/app.html">Open the demo<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></a><a class="btn ghost" href="#tour">Watch the 70-second tour</a></div>
+        <div class="ctas"><a class="pill dark" href="/app.html"><span>Open the demo</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></i></a><a class="pill light" href="#tour"><span>Watch the tour</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10l8-5z" /></svg></i></a></div>
       </div>
-      <div class="live" id="live"><i></i><span>Live replay: the evolved team on a normal day</span><b id="live-t">11:00</b><b id="live-on">–</b></div>
+      <div class="shell hero-card"><div class="core">
+        <canvas id="hero" aria-label="The evolved fleet delivering orders in a model city"></canvas>
+        <div class="live" id="live"><i></i><span>Live replay · evolved team</span><b id="live-t">11:00</b><b id="live-on">–</b></div>
+      </div></div>
     </section>
 
     <section class="problem reveal" id="problem">
-      <div><h2>Every minute, a dispatcher makes hundreds of small calls</h2><p>Most delivery fleets answer them with one fixed rule that a person wrote, like giving each order to whoever can get there soonest. It works on a quiet afternoon. It falls apart in the rain, after a match, or when riders do not turn up.</p><p class="em">Swarmforge lets the answers evolve instead.</p></div>
+      <div class="copy"><h2>Every minute, a dispatcher makes hundreds of small calls</h2><p>Most delivery fleets answer them with one fixed rule that a person wrote, like giving each order to whoever can get there soonest. It works on a quiet afternoon. It falls apart in the rain, after a match, or when riders do not turn up.</p><p class="em">Swarmforge lets the answers evolve instead.</p></div>
       <ul class="calls">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3" /><circle cx="17" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /><path d="M10 11l4.5-3M10 13l4.5 3" /></svg><div><b>Who takes this order?</b><span>The nearest rider, the one free soonest, or someone already heading that way</span></div></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></svg><div><b>Send a rider now, or when the food is ready?</b><span>Arriving early wastes a rider; arriving late cools the food</span></div></li>
@@ -44,54 +46,59 @@
     </section>
 
     <section class="how reveal" id="how">
-      <h2>How the fleets evolve</h2>
+      <span class="eyebrow">How it works</span>
+      <h2>Simulate, score, breed, specialise</h2>
       <ol class="flow">
         <li><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="6" y="8" width="52" height="26" rx="4" /><path d="M6 21h52M24 8v26M42 8v26" /><circle cx="15" cy="15" r="2.2" class="f" /><circle cx="33" cy="27" r="2.2" class="f" /><circle cx="50" cy="14" r="2.2" class="f" /></svg><b>Simulate</b><span>A city with restaurants, rush hours, traffic and weather. Hundreds of whole delivery days run at once.</span></li>
         <li><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M10 32V20M22 32V12M34 32V24M46 32V8" /></svg><b>Score</b><span>Every fleet pays for each late minute, each lost order and each kilometre of fuel.</span></li>
         <li><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="16" cy="12" r="5" /><circle cx="48" cy="12" r="5" /><path d="M19 16l10 10M45 16 35 26" /><circle cx="32" cy="30" r="5" class="f" /></svg><b>Breed</b><span>The best fleets mix their settings and mutate a little. Champions only count if they win on days they never trained on.</span></li>
         <li><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="14" cy="20" r="6" class="f" /><path d="M20 20h8M28 20l8-10M28 20l8 10M28 20h8" /><circle cx="42" cy="9" r="4" /><circle cx="42" cy="20" r="4" /><circle cx="42" cy="31" r="4" /></svg><b>Specialise</b><span>Where the champion is weakest, it splits off a specialist. A coordinator decides who is on duty.</span></li>
       </ol>
-      <div class="panel"><div class="ph"><b>Seventy generations, one run</b><span>Each dot is one fleet's training day. The mint line is the champion, measured on separate validation days. Dashed lines mark new specialists.</span></div><svg id="fit" class="chart"></svg></div>
+      <div class="shell"><div class="core pad"><div class="ph"><b>Seventy generations, one run</b><span>Each dot is one fleet's training day. The green line is the champion, measured on separate validation days. Dashed lines mark new specialists.</span></div><svg id="fit" class="chart"></svg></div></div>
     </section>
 
     <section class="team reveal" id="team">
-      <div class="th"><h2>A team that grew its own specialists</h2><p>Nobody told it which situations matter. After each round it measured where its champion did worst and created a specialist for exactly that.</p></div>
+      <div class="th"><div><span class="eyebrow">Sub-agents</span><h2>A team that grew its own specialists</h2></div><p>Nobody told it which situations matter. After each round it measured where its champion did worst and created a specialist for exactly that.</p></div>
       <div class="members" id="members"></div>
     </section>
 
     <section class="results reveal" id="results">
-      <h2>Twenty days it had never seen</h2>
-      <div class="big" id="big"></div>
-      <div class="panel"><div class="ph"><b>On time, by kind of day</b><span>Eight normal days, four rainy, four with a match at the stadium, four with a quarter of the riders missing.</span></div><svg id="kinds" class="chart"></svg></div>
+      <span class="eyebrow">Twenty unseen days</span>
+      <h2>Better on days it had never seen</h2>
+      <div class="bento" id="big"></div>
+      <div class="shell"><div class="core pad"><div class="ph"><b>On time, by kind of day</b><span>Eight normal days, four rainy, four with a match at the stadium, four with a quarter of the riders missing.</span></div><svg id="kinds" class="chart"></svg></div></div>
       <p class="honest" id="honest"></p>
     </section>
 
     <section class="tour reveal" id="tour">
-      <h2>The 70-second tour</h2>
-      <video controls preload="none" poster="/media/tour-poster.jpg" playsinline><source src="/media/tour.mp4" type="video/mp4" />Your browser cannot play this video.</video>
+      <span class="eyebrow">70 seconds</span>
+      <h2>The tour</h2>
+      <div class="shell"><div class="core"><video controls preload="none" poster="/media/tour-poster.jpg" playsinline><source src="/media/tour.mp4" type="video/mp4" />Your browser cannot play this video.</video></div></div>
     </section>
 
     <section class="inside reveal" id="inside">
+      <span class="eyebrow">Under the hood</span>
       <h2>What is inside</h2>
-      <dl>
-        <div><dt>Simulation</dt><dd>A 10 km city in NumPy: orders, cooking times, riders, traffic, rain, stadium crowds and no-shows. Hundreds of days are simulated side by side.</dd></div>
-        <div><dt>Evolution</dt><dd>A genetic algorithm over readable genes: tournament selection, blend crossover, mutation, and champions chosen on validation days.</dd></div>
-        <div><dt>Specialists</dt><dd>Sub-agents created where the champion is weakest, and a coordinator that picks one from what a dispatcher can see: weather, staffing, order surges.</dd></div>
+      <dl class="bento2">
+        <div class="span2"><dt>Evolution</dt><dd>A genetic algorithm over readable genes: tournament selection, blend crossover and mutation. Champions are chosen on validation days, and results are measured on a separate test set against a hand-tuned baseline.</dd></div>
+        <div><dt>Simulation</dt><dd>A 10 km city in NumPy: orders, cooking times, riders, traffic, rain, stadium crowds and no-shows, hundreds of days at once.</dd></div>
+        <div><dt>Specialists</dt><dd>Sub-agents created where the champion is weakest, and a coordinator that picks one from what a dispatcher can see.</dd></div>
         <div><dt>Claude</dt><dd>An analyst that explains each specialist in plain words. Next: a designer agent that writes new strategies for evolution to test.</dd></div>
-        <div><dt>Interface</dt><dd>Three.js twin cities, hand-drawn SVG charts, no build step. A FastAPI server runs live evolution on your machine.</dd></div>
-        <div><dt>Honesty</dt><dd>Benchmarks on unseen days, a hand-tuned baseline to separate what evolution adds, and demo days picked as the median, not the best.</dd></div>
+        <div><dt>Interface</dt><dd>Three.js twin cities and hand-drawn charts, no build step. FastAPI runs live evolution on your machine.</dd></div>
       </dl>
     </section>
 
     <section class="run reveal" id="run">
-      <div><h2>Run the whole thing</h2><p>This page and the demo replay a saved run. To evolve fleets live, start the full app with Docker on any computer:</p></div>
-      <div class="code"><pre id="cmd">git clone https://github.com/Muhammad-AbdullahGhani/Swamforge.git
+      <div class="dark-card">
+        <div><span class="eyebrow">Full version</span><h2>Run the whole thing</h2><p>This page and the demo replay a saved run. To evolve fleets live, start the full app with Docker on any computer.</p></div>
+        <div class="code"><pre id="cmd">git clone https://github.com/Muhammad-AbdullahGhani/Swamforge.git
 cd Swamforge
-docker compose up --build</pre><button class="btn small ghost" id="copy">Copy</button><p>Then open <b>http://localhost:8091</b>. Add <b>ANTHROPIC_API_KEY</b> to a <b>.env</b> file first to switch the Claude analyst on.</p></div>
+docker compose up --build</pre><button class="pill light small" id="copy"><span>Copy</span></button><p>Then open <b>http://localhost:8091</b>. Add <b>ANTHROPIC_API_KEY</b> to a <b>.env</b> file first to switch the Claude analyst on.</p></div>
+      </div>
     </section>
   </main>
 
-  <footer><span>Swarmforge</span><a href="/app.html">Demo</a><a href="https://github.com/Muhammad-AbdullahGhani/Swamforge">Code on GitHub</a><span class="dim">All numbers come from the saved experiment in the repository.</span></footer>
+  <footer><span class="logo small">Swarmforge</span><a href="/app.html">Demo</a><a href="https://github.com/Muhammad-AbdullahGhani/Swamforge">Code on GitHub</a><span class="dim">All numbers come from the saved experiment in the repository.</span></footer>
   <script type="module" src="/js/landing.js"></script>
 </body>
 </html>
