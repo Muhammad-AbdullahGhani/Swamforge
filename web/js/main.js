@@ -25,7 +25,7 @@ function seg(box) {
     const b = btns[i]; if (!b) return;
     if (instant) on.style.transition = 'none';
     const W = on.clientWidth, L = b.offsetLeft - 4, R = W - (L + b.offsetWidth);
-    on.style.clipPath = `inset(0 ${R}px 0 ${L}px round 10px)`;
+    on.style.clipPath = `inset(0 ${R}px 0 ${L}px round 99px)`;
     if (instant) { void on.offsetWidth; on.style.transition = ''; }
   };
 }
@@ -37,7 +37,7 @@ new ResizeObserver(() => Object.keys(segs).forEach((k) => segs[k](segIndex[k], t
 // ---------- theme ----------
 function theme(name) {
   document.documentElement.dataset.theme = name; localStorage.setItem('sf-theme', name);
-  document.querySelector('meta[name=theme-color]').content = name === 'dark' ? '#08070c' : '#f1eff8';
+  document.querySelector('meta[name=theme-color]').content = name === 'dark' ? '#000000' : '#f5f5f7';
   $('#theme').setAttribute('aria-label', name === 'dark' ? 'Switch to light' : 'Switch to dark');
   palette(); cities.theme(name); if (S.day) timeline();
   const v = document.body.dataset.view; if (v === 'evolution') evolution(); if (v === 'results') results(); if (v === 'run') liveChart();
@@ -146,11 +146,11 @@ function results() {
   const R = S.run.results, me = R['Evolved specialists'], book = R['Fastest arrival'];
   $('#cards').innerHTML = ORDER.map((k) => `<div class="${k === 'Evolved specialists' ? 'win' : ''}"><span>${SHORT[k]}</span><b>${pct(R[k].on_time)}</b><small>on time · ${R[k].avg_min.toFixed(1)} min average</small></div>`).join('');
   // on time by kind of day
-  { const svg = $('#bykind'), f = frame(svg), kinds = Object.keys(me.by_kind), sx = scale(0, kinds.length, f.x0, f.x1), sy = scale(0.3, 1, f.y0, f.y1), bw = (sx(1) - sx(0)) / (ORDER.length + 1.5);
+  { const svg = $('#bykind'), per = Math.max(1, Math.floor(((svg.clientWidth || 600) - 68) / 128)), f = frame(svg, { l: 52, r: 16, t: 20 + 18 * Math.ceil(ORDER.length / per), b: 30 }), kinds = Object.keys(me.by_kind), sx = scale(0, kinds.length, f.x0, f.x1), sy = scale(0.3, 1, f.y0, f.y1), bw = (sx(1) - sx(0)) / (ORDER.length + 1.5);
     axes(svg, f, [], [0.4, 0.6, 0.8, 1], () => '', (v) => `${v * 100}%`, sx, sy);
     const col = [K.k1, K.k2, K.k3, K.k4, K.k5];
     kinds.forEach((k, i) => { ORDER.forEach((s, j) => { const v = R[s].by_kind[k].on_time; el('rect', { x: sx(i) + bw * (j + 0.75), y: sy(v), width: bw - 3, height: f.y0 - sy(v), rx: 3, fill: col[j] }, svg); }); el('text', { x: sx(i + 0.5), y: f.y0 + 20, 'text-anchor': 'middle' }, svg).textContent = { normal: 'Normal', rain: 'Rain', event: 'Stadium', short: 'Short-staffed' }[k]; });
-    const lg = el('g', { transform: `translate(${f.x0},${f.y1 + 2})` }, svg); ORDER.forEach((s, j) => { el('rect', { x: j * 118, y: -6, width: 10, height: 10, rx: 2, fill: col[j] }, lg); el('text', { x: j * 118 + 15, y: 3 }, lg).textContent = SHORT[s]; }); }
+    const lg = el('g', { transform: `translate(${f.x0},8)` }, svg); ORDER.forEach((s, j) => { const x = (j % per) * 128, y = Math.floor(j / per) * 18; el('rect', { x, y: y - 6, width: 10, height: 10, rx: 2, fill: col[j] }, lg); el('text', { x: x + 15, y: y + 3 }, lg).textContent = SHORT[s]; }); }
   // day by day
   { const svg = $('#perday'), f = frame(svg), a = book.per_day_cost, b = me.per_day_cost, n = a.length, hi = Math.max(...a, ...b) * 1.05, sx = scale(-0.5, n - 0.5, f.x0, f.x1), sy = scale(0, hi, f.y0, f.y1);
     axes(svg, f, [], nice(0, hi, 4), () => '', (v) => Math.round(v), sx, sy);

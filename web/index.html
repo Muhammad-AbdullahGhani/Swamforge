@@ -8,15 +8,14 @@
   <meta property="og:title" content="Swarmforge: delivery fleets that evolve" />
   <meta property="og:description" content="Evolution plus self-made specialists beat the textbook dispatch rule on days they never trained on." />
   <meta property="og:image" content="/media/tour-poster.jpg" />
-  <meta name="theme-color" content="#f4f2fa" />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" href="/favicon.svg" />
-  <link rel="preload" href="/vendor/outfit.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/landing.css" />
   <script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
 </head>
 <body>
   <header class="nav">
-    <a class="logo" href="/"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#b7b2c8" /><circle cx="23" cy="9" r="4" fill="#b7b2c8" /><circle cx="9" cy="23" r="4" fill="#b7b2c8" /><circle cx="23" cy="23" r="5.5" fill="#6a44e6" /><path d="M9 9 23 23M23 9 23 23M9 23 23 23" stroke="#6a44e6" stroke-width="1.6" opacity=".6" /></svg>Swarmforge</a>
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#6e6e73" /><circle cx="23" cy="9" r="4" fill="#6e6e73" /><circle cx="9" cy="23" r="4" fill="#6e6e73" /><circle cx="23" cy="23" r="5.5" fill="#ffb454" /><path d="M9 9 23 23M23 9 23 23M9 23 23 23" stroke="#ffb454" stroke-width="1.6" opacity=".6" /></svg>Swarmforge</a>
     <nav aria-label="Sections"><a href="#how">How it works</a><a href="#results">Results</a><a href="#tour">Tour</a><a href="#run">Run it</a></nav>
     <a class="pill dark small" href="/app.html"><span>Open the demo</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></i></a>
   </header>
@@ -26,8 +25,14 @@
       <div class="hero-copy">
         <span class="eyebrow">Evolutionary multi-agent AI</span>
         <h1>Delivery fleets that evolve their own strategy</h1>
-        <p>Forty fleets of riders compete on simulated delivery days. The best breed, the weak are replaced, and when the champion struggles it splits off a specialist. On days none of them trained on, the evolved team delivers <b id="h-evo">85%</b> of orders on time. The textbook rule manages <b id="h-book">69%</b>.</p>
+        <div class="hero-foot">
+        <dl class="figures">
+          <div><dt>of orders on time with the evolved team, on unseen simulated days</dt><dd id="fig-evo">85%</dd></div>
+          <div><dt>with the textbook rule, on the same days</dt><dd id="fig-book">69%</dd></div>
+        </dl>
+        <details class="how-more"><summary>How the fleets do this</summary><p>Forty fleets of riders compete on simulated delivery days. The best breed, the weak are replaced, and when the champion struggles it splits off a specialist. On days none of them trained on, the evolved team delivers <b id="h-evo">85%</b> of orders on time. The textbook rule manages <b id="h-book">69%</b>.</p></details>
         <div class="ctas"><a class="pill dark" href="/app.html"><span>Open the demo</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></i></a><a class="pill light" href="#tour"><span>Watch the tour</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10l8-5z" /></svg></i></a></div>
+        </div>
       </div>
       <div class="shell hero-card"><div class="core">
         <canvas id="hero" aria-label="The evolved fleet delivering orders in a model city"></canvas>
@@ -43,6 +48,8 @@
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg><div><b>Where should a free rider wait?</b><span>Near the next rush, or where they are, saving the drive</span></div></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.6 1.5A3.5 3.5 0 0 1 17 15z" /><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2" /></svg><div><b>Should anything change when it rains?</b><span>Slower roads, more orders, the same riders</span></div></li>
       </ul>
+      <figure class="closeup"><canvas id="closeup" aria-label="A closer look at the evolved fleet in the model city"></canvas>
+        <figcaption><span class="c-carry">Carrying food</span><span class="c-go">Heading to a restaurant</span><span class="c-idle">Free</span></figcaption></figure>
     </section>
 
     <section class="how reveal" id="how">
